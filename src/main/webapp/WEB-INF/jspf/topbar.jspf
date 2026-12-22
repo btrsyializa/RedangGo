@@ -1,0 +1,53 @@
+<%-- Shared navigation bar and alert banners.
+     Included by every dashboard. The including page declares the JSTL taglib. --%>
+<c:set var="rgUser" value="${sessionScope.loggedUser}"/>
+
+<%-- Brand link goes to the current user's own home page --%>
+<c:choose>
+  <c:when test="${rgUser.role == 'ADMIN'}">
+    <c:set var="rgHome" value="/admin/dashboard.jsp"/>
+  </c:when>
+  <c:when test="${rgUser.role == 'AGENT'}">
+    <c:set var="rgHome" value="/agent/dashboard.jsp"/>
+  </c:when>
+  <c:otherwise>
+    <c:set var="rgHome" value="/customer/dashboard.jsp"/>
+  </c:otherwise>
+</c:choose>
+
+<nav class="navbar navbar-expand bg-white border-bottom shadow-sm">
+  <div class="container-xxl">
+    <a class="navbar-brand fw-bold" style="color: var(--rg-ocean-700);"
+       href="${pageContext.request.contextPath}${rgHome}">
+      <i class="bi bi-water me-1"></i>RedangGo
+    </a>
+
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <span class="small text-muted d-none d-md-inline">
+        ${rgUser.fullName} &middot; ${rgUser.role}
+      </span>
+
+      <%-- Logout is a POST form, never a plain link --%>
+      <form method="post" action="${pageContext.request.contextPath}/logout" class="m-0">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-box-arrow-right"></i> Sign out
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<div class="container-xxl pt-3">
+  <c:if test="${param.alert == 'restricted'}">
+    <div class="alert-rg alert-rg-danger" role="alert">
+      <i class="bi bi-lock-fill"></i>
+      <span>That feature unlocks once your company is verified and your subscription is Active.</span>
+    </div>
+  </c:if>
+  <c:if test="${param.alert == 'forbidden'}">
+    <div class="alert-rg alert-rg-danger" role="alert">
+      <i class="bi bi-slash-circle-fill"></i>
+      <span>You do not have access to that area. You have been returned to your dashboard.</span>
+    </div>
+  </c:if>
+</div>

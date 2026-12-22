@@ -1,0 +1,15 @@
+# NetBeans and Maven build output
+target/
+build/
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+
+# Local settings and logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Database credentials (keep these local)
+src/main/resources/db.properties
