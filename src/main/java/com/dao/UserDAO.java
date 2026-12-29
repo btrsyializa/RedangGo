@@ -38,7 +38,7 @@ public class UserDAO {
     private static final String LOGIN_SQL =
         "SELECT u.user_id, u.full_name, u.email, u.password_hash, u.role, a.subscription_status "
       + "FROM users u LEFT JOIN agents a ON a.user_id = u.user_id "
-      + "WHERE u.username = ? AND u.is_active = 1";
+      + "WHERE u.username = ? AND u.status = 'Active'";
 
     private static final String SUBSCRIPTION_SQL =
         "SELECT subscription_status FROM agents WHERE user_id = ?";
@@ -103,13 +103,28 @@ public class UserDAO {
         }
     }
     
+    /** The subscription status of the agent that owns this staff account. Used by AuthFilter. */
+    public String findAgentStatusForStaff(int staffUserId) throws SQLException {
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT a.subscription_status FROM staff s JOIN agents a ON a.user_id = s.agent_user_id "
+                   + "WHERE s.user_id = ?")) {
+            ps.setInt(1, staffUserId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return User.SUB_PENDING;
+                String status = rs.getString(1);
+                return status == null ? User.SUB_PENDING : status;
+            }
+        }
+    }
+
     /** Returns true only if the account exists and is still active. */
     public boolean isUserActive(int userId) throws SQLException {
         try (Connection con = getConnection();
-                PreparedStatement ps = con.prepareStatement("SELECT is_active FROM users WHERE user_id = ?")) {
+                PreparedStatement ps = con.prepareStatement("SELECT status FROM users WHERE user_id = ?")) {
             ps.setInt(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getInt(1) == 1;
+                return rs.next() && "Active".equals(rs.getString(1));
             }
         }
     }

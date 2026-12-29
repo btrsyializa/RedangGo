@@ -20,14 +20,15 @@ public class User implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // Values stored in users.role
-    public static final String ROLE_ADMIN    = "ADMIN";
+    public static final String ROLE_ADMIN    = "WEB_MASTER";   // matches users.role in the database
     public static final String ROLE_AGENT    = "AGENT";
     public static final String ROLE_CUSTOMER = "CUSTOMER";
+    public static final String ROLE_STAFF    = "STAFF";
+    public static final String ROLE_DRIVER   = "DRIVER";
 
     // Values stored in agents.subscription_status
     public static final String SUB_ACTIVE   = "Active";
     public static final String SUB_PENDING  = "Pending Verification";
-    public static final String SUB_EXPIRED  = "Expired";
     public static final String SUB_REJECTED = "Rejected";
 
     private int userId;
@@ -43,6 +44,8 @@ public class User implements Serializable {
     public static String homePathFor(String role) {
         if (ROLE_ADMIN.equals(role)) return "/admin/dashboard.jsp";
         if (ROLE_AGENT.equals(role)) return "/agent/dashboard.jsp";
+        if (ROLE_STAFF.equals(role)) return "/staff/dashboard.jsp";
+        if (ROLE_DRIVER.equals(role)) return "/driver/dashboard.jsp";
         return "/customer/dashboard.jsp";
     }
 

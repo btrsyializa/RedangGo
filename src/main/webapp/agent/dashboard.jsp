@@ -62,7 +62,23 @@
           <p class="text-muted small">Register vessels and set capacity.</p>
           <c:choose>
             <c:when test="${isActive}">
-              <a href="${pageContext.request.contextPath}/agent/boats.jsp" class="btn btn-rg btn-sm">Manage boats</a>
+              <a href="${pageContext.request.contextPath}/agent/boats" class="btn btn-rg btn-sm">View boats</a>
+            </c:when>
+            <c:otherwise>
+              <button class="btn btn-secondary btn-sm" disabled><i class="bi bi-lock"></i> Locked</button>
+            </c:otherwise>
+          </c:choose>
+        </div>
+      </div>
+
+      <%-- Staff and drivers: UC-002 --%>
+      <div class="col-md-4">
+        <div class="bento-card h-100">
+          <h2 class="h6 fw-semibold mb-2"><i class="bi bi-people"></i> Staff and drivers</h2>
+          <p class="text-muted small">Add, update and deactivate staff and driver accounts.</p>
+          <c:choose>
+            <c:when test="${isActive}">
+              <a href="${pageContext.request.contextPath}/agent/staff" class="btn btn-rg btn-sm">Manage staff</a>
             </c:when>
             <c:otherwise>
               <button class="btn btn-secondary btn-sm" disabled><i class="bi bi-lock"></i> Locked</button>

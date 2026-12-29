@@ -38,7 +38,7 @@ import java.util.logging.Logger;
  *     request, so an admin's approval or an expiry takes effect immediately.
  *     If the database cannot be reached, the request is refused (fails closed).
  */
-@WebFilter(urlPatterns = {"/admin/*", "/agent/*", "/customer/*"})
+@WebFilter(urlPatterns = {"/admin/*", "/agent/*", "/customer/*", "/staff/*", "/driver/*"})
 public class AuthFilter implements Filter {
 
     private static final Logger LOG = Logger.getLogger(AuthFilter.class.getName());
@@ -129,6 +129,22 @@ public class AuthFilter implements Filter {
             }
         }
 
+        // 5b. Staff work for an agent, so staff pages follow the agent's subscription (UC-005 precondition)
+        if (User.ROLE_STAFF.equals(user.getRole())) {
+            String agentStatus;
+            try {
+                agentStatus = userDAO.findAgentStatusForStaff(user.getUserId());
+            } catch (SQLException e) {
+                LOG.log(Level.SEVERE, "Agent subscription check failed; refusing request", e);
+                resp.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                return;
+            }
+            if (!User.SUB_ACTIVE.equals(agentStatus) && !path.equals("/staff/dashboard.jsp")) {
+                resp.sendRedirect(ctx + "/staff/dashboard.jsp?alert=restricted");
+                return;
+            }
+        }
+
         // 6. Authorised
         chain.doFilter(req, resp);
     }
@@ -139,6 +155,9 @@ public class AuthFilter implements Filter {
         if (path.startsWith("/admin/"))    return User.ROLE_ADMIN;
         if (path.startsWith("/agent/"))    return User.ROLE_AGENT;
         if (path.startsWith("/customer/")) return User.ROLE_CUSTOMER;
+        if (path.startsWith("/staff/"))    return User.ROLE_STAFF;
+        if (path.startsWith("/driver/"))   return User.ROLE_DRIVER;
+        
         return null;
     }
 

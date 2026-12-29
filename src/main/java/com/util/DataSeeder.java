@@ -47,11 +47,11 @@ public class DataSeeder {
             try {
                 System.out.println("Seeding RedangGo test accounts...");
 
-                //        full name           email                          hash  role        subscription            company       
-                upsert(con, "Web Master",   "admin@redanggo.my",         "admin",        hash, "ADMIN",    null,                   null);
+                //        full name         email                        username        hash  role        subscription            company       
+                upsert(con, "Web Master",   "admin@redanggo.my",         "admin",        hash, "WEB_MASTER", null,                   null);
                 upsert(con, "Ahmad Razak",  "agent.active@redanggo.my",  "ahmad.razak",  hash, "AGENT",    "Active",               "Ocean Dreams Boat Co.");
                 upsert(con, "Siti Aminah",  "agent.pending@redanggo.my", "siti.aminah",  hash, "AGENT",    "Pending Verification", "Sea Breeze Tours");
-                upsert(con, "Lim Wei Ming", "agent.expired@redanggo.my", "lim.weiming",  hash, "AGENT",    "Expired",              "Redang Express");
+                upsert(con, "Lim Wei Ming", "agent.expired@redanggo.my", "lim.weiming",  hash, "AGENT",    "Pending Verification", "Redang Express");
                 upsert(con, "Raj Kumar",    "agent.rejected@redanggo.my","raj.kumar",    hash, "AGENT",    "Rejected",             "Coral Cruise Ltd");
                 upsert(con, "Nur Aisyah",   "customer@redanggo.my",      "nur.aisyah",   hash, "CUSTOMER", null,                   null);
 
@@ -85,7 +85,7 @@ public class DataSeeder {
 
         int userId;
         try (PreparedStatement ins = con.prepareStatement(
-                "INSERT INTO users (full_name, email, username, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, 1)",
+                "INSERT INTO users (full_name, email, username, password_hash, role, status) VALUES (?, ?, ?, ?, ?, 'Active')",
                 Statement.RETURN_GENERATED_KEYS)) {
             ins.setString(1, fullName);
             ins.setString(2, email);

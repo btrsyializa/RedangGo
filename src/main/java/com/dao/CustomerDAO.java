@@ -31,12 +31,12 @@ public class CustomerDAO {
     private static final String USERNAME_EXISTS_SQL = "SELECT 1 FROM users WHERE username = ?";
 
     private static final String INSERT_USER_SQL =
-        "INSERT INTO users (full_name, email, username, phone, password_hash, role, is_active) "
-      + "VALUES (?, ?, ?, ?, ?, 'CUSTOMER', 1)";
+        "INSERT INTO users (full_name, email, username, phone, password_hash, role, status) "
+      + "VALUES (?, ?, ?, ?, ?, 'CUSTOMER', 'Active')";
 
     private static final String INSERT_CUSTOMER_SQL =
-        "INSERT INTO customer (user_id, ic_passport_no, emergency_contact_name, emergency_contact_phone) "
-      + "VALUES (?, ?, ?, ?)";
+        "INSERT INTO customer (user_id, ic_passport_last4, emergency_contact) "
+      + "VALUES (?, ?, ?)";
 
     static {
         try {
@@ -96,11 +96,16 @@ public class CustomerDAO {
                         userId = keys.getInt(1);
                     }
                 }
+                // FR-011 and NFR-002: only the last four characters of the IC or passport are stored.
+                String icLast4 = icPassportNo.length() <= 4
+                        ? icPassportNo
+                        : icPassportNo.substring(icPassportNo.length() - 4);
+                // The database keeps one emergency contact field, so name and phone are combined.
+                String emergencyContact = emergencyName + " (" + emergencyPhone + ")";
                 try (PreparedStatement ps = con.prepareStatement(INSERT_CUSTOMER_SQL)) {
                     ps.setInt(1, userId);
-                    ps.setString(2, icPassportNo);
-                    ps.setString(3, emergencyName);
-                    ps.setString(4, emergencyPhone);
+                    ps.setString(2, icLast4);
+                    ps.setString(3, emergencyContact);
                     ps.executeUpdate();
                 }
                 con.commit();

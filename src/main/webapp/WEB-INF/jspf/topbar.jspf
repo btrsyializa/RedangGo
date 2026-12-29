@@ -4,11 +4,17 @@
 
 <%-- Brand link goes to the current user's own home page --%>
 <c:choose>
-  <c:when test="${rgUser.role == 'ADMIN'}">
+  <c:when test="${rgUser.role == 'WEB_MASTER'}">
     <c:set var="rgHome" value="/admin/dashboard.jsp"/>
   </c:when>
   <c:when test="${rgUser.role == 'AGENT'}">
     <c:set var="rgHome" value="/agent/dashboard.jsp"/>
+  </c:when>
+  <c:when test="${rgUser.role == 'STAFF'}">
+    <c:set var="rgHome" value="/staff/dashboard.jsp"/>
+  </c:when>
+  <c:when test="${rgUser.role == 'DRIVER'}">
+    <c:set var="rgHome" value="/driver/dashboard.jsp"/>
   </c:when>
   <c:otherwise>
     <c:set var="rgHome" value="/customer/dashboard.jsp"/>
